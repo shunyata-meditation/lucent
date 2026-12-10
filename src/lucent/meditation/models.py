@@ -30,6 +30,7 @@ class MeditationSession(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     note = models.TextField(blank=True)
+    timer_id = models.UUIDField(null=True, editable=False)
     duration = models.DurationField(
         validators=[
             MinValueValidator(
@@ -44,5 +45,9 @@ class MeditationSession(models.Model):
             models.CheckConstraint(
                 condition=models.Q(duration__gt=timedelta(0)),
                 name="meditation_session_duration_positive",
+            ),
+            models.UniqueConstraint(
+                fields=("user", "timer_id"),
+                name="meditation_session_unique_timer",
             ),
         )
